@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Report: No-Redirect Ad Opportunities on NoBroker</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Warm Neutral (Slate, Stone, Zinc, with a Teal accent) -->
+    <!-- Application Structure Plan: A single-page, scrollable dashboard structure was chosen to guide the user on a logical journey. It starts with a high-level introduction ('The Opportunity'), moves to interactive exploration ('Advertiser Explorer'), provides concrete examples ('The Ad Experience'), builds credibility with market validation ('Platform Precedents'), and concludes with actionable strategy ('The Pitch'). This narrative flow makes the complex report information more digestible and engaging than a static document, allowing users to progressively drill down from concept to detail. -->
+    <!-- Visualization & Content Choices: 
+    - Report Info: Potential Advertiser Categories. Goal: Organize/Explore. Viz: Interactive Card Gallery with Filters. Interaction: Clickable category buttons dynamically filter brand cards. Justification: Manages a large amount of information, allowing users to focus on specific sectors without being overwhelmed. Method: Vanilla JS, Tailwind CSS.
+    - Report Info: 'No-Redirect' Ad Concept. Goal: Demonstrate/Inform. Viz: Mock-up Ad Units. Interaction: Simple hover/click effects within the mock-ups. Justification: Makes the abstract ad concept tangible and visually understandable. Method: HTML/CSS, minimal JS.
+    - Report Info: Pitching Strategy. Goal: Summarize/Inform. Viz: Accordion List. Interaction: Clicking titles reveals details. Justification: Presents a large amount of text in a clean, compact, and user-controlled manner. Method: Vanilla JS.
+    - CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc; /* slate-50 */
+            color: #1e293b; /* slate-800 */
+        }
+        .nav-link {
+            transition: color 0.3s ease, border-bottom-color 0.3s ease;
+            border-bottom: 2px solid transparent;
+        }
+        .nav-link:hover, .nav-link.active {
+            color: #14b8a6; /* teal-500 */
+            border-bottom-color: #14b8a6; /* teal-500 */
+        }
+        .filter-btn {
+            transition: all 0.3s ease;
+        }
+        .filter-btn.active {
+            background-color: #14b8a6; /* teal-500 */
+            color: white;
+            box-shadow: 0 4px 14px 0 rgb(0 0 0 / 10%);
+        }
+        .brand-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            transform-style: preserve-3d;
+        }
+        .brand-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.05), 0 6px 6px rgba(0,0,0,0.07);
+        }
+        .brand-card .card-back {
+            transform: rotateY(180deg);
+        }
+        .brand-card.is-flipped {
+            transform: rotateY(180deg);
+        }
+        .card-face {
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+        }
+        .section-title::after {
+            content: '';
+            display: block;
+            width: 60px;
+            height: 3px;
+            background-color: #14b8a6; /* teal-500 */
+            margin: 8px auto 0;
+        }
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease-in-out;
+        }
+        .accordion-item.active .accordion-content {
+            max-height: 500px;
+        }
+        .accordion-item.active .accordion-icon {
+            transform: rotate(180deg);
+        }
+        .accordion-icon {
+            transition: transform 0.3s ease;
+        }
+        .smooth-scroll {
+            scroll-behavior: smooth;
+        }
+    </style>
+</head>
+<body class="smooth-scroll">
+
+    <!-- Header & Navigation -->
+    <header class="bg-white/80 backdrop-blur-sm sticky top-0 z-50 shadow-sm">
+        <nav class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <div class="text-2xl font-bold text-slate-800">
+                NoBroker<span class="text-teal-500">.</span> Ad Intel
+            </div>
+            <div class="hidden md:flex space-x-8">
+                <a href="#opportunity" class="nav-link font-medium pb-1">The Opportunity</a>
+                <a href="#explorer" class="nav-link font-medium pb-1">Advertisers</a>
+                <a href="#experience" class="nav-link font-medium pb-1">Ad Experience</a>
+                <a href="#pitch" class="nav-link font-medium pb-1">The Pitch</a>
+            </div>
+            <button id="mobile-menu-button" class="md:hidden p-2 rounded-md focus:outline-none focus:ring-2 focus:ring-teal-500">
+                <span class="block w-6 h-0.5 bg-slate-800 mb-1"></span>
+                <span class="block w-6 h-0.5 bg-slate-800 mb-1"></span>
+                <span class="block w-6 h-0.5 bg-slate-800"></span>
+            </button>
+        </nav>
+        <div id="mobile-menu" class="hidden md:hidden px-6 pb-4">
+            <a href="#opportunity" class="block py-2 text-center text-slate-700 hover:text-teal-500">The Opportunity</a>
+            <a href="#explorer" class="block py-2 text-center text-slate-700 hover:text-teal-500">Advertisers</a>
+            <a href="#experience" class="block py-2 text-center text-slate-700 hover:text-teal-500">Ad Experience</a>
+            <a href="#pitch" class="block py-2 text-center text-slate-700 hover:text-teal-500">The Pitch</a>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-6 py-8 md:py-16">
+
+        <!-- Hero Section -->
+        <section class="text-center mb-16 md:mb-24">
+            <h1 id="hero-title" class="text-4xl md:text-6xl font-extrabold text-slate-800 mb-4"></h1>
+            <p class="text-lg md:text-xl text-slate-600 max-w-3xl mx-auto">
+                An interactive guide to identifying and pitching brands for high-impact, no-redirection advertising campaigns within the NoBroker app.
+            </p>
+        </section>
+
+        <!-- The Opportunity Section -->
+        <section id="opportunity" class="mb-16 md:mb-24 scroll-mt-20">
+            <h2 class="text-3xl font-bold text-center mb-12 section-title">The Untapped Opportunity</h2>
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="bg-white p-8 rounded-xl shadow-sm border border-slate-200/50">
+                    <div class="text-3xl text-teal-500 mb-4">🎯</div>
+                    <h3 class="text-xl font-semibold mb-2">High-Intent Audience</h3>
+                    <p class="text-slate-600">Engage users at the exact moment they are making key life decisions about their homes—buying, renting, moving, and setting up a new life.</p>
+                </div>
+                <div class="bg-white p-8 rounded-xl shadow-sm border border-slate-200/50">
+                    <div class="text-3xl text-teal-500 mb-4">✨</div>
+                    <h3 class="text-xl font-semibold mb-2">Seamless User Experience</h3>
+                    <p class="text-slate-600">No-redirection ads respect the user's journey. They inform and engage without forcing users to leave the app, building trust and positive brand association.</p>
+                </div>
+                <div class="bg-white p-8 rounded-xl shadow-sm border border-slate-200/50">
+                    <div class="text-3xl text-teal-500 mb-4">🚀</div>
+                    <h3 class="text-xl font-semibold mb-2">Potent Brand Building</h3>
+                    <p class="text-slate-600">Deliver rich, memorable brand stories and product showcases directly within the ad unit, maximizing recall and influencing future purchase decisions.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Advertiser Explorer Section -->
+        <section id="explorer" class="mb-16 md:mb-24 scroll-mt-20">
+            <h2 class="text-3xl font-bold text-center mb-4 section-title">Advertiser Explorer</h2>
+            <p class="text-center text-slate-600 mb-12 max-w-2xl mx-auto">
+                Filter by category to discover ideal brand partners. The NoBroker ecosystem provides a perfect context for a wide range of products and services. Click a card to see the rationale.
+            </p>
+            <div id="filter-container" class="flex flex-wrap justify-center gap-3 mb-12">
+                <!-- Filters will be injected here by JS -->
+            </div>
+            <div id="brands-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 perspective-1000">
+                <!-- Brand cards will be injected here by JS -->
+            </div>
+        </section>
+
+        <!-- The Ad Experience Section -->
+        <section id="experience" class="mb-16 md:mb-24 scroll-mt-20">
+            <h2 class="text-3xl font-bold text-center mb-4 section-title">Visualizing the Ad Experience</h2>
+            <p class="text-center text-slate-600 mb-12 max-w-2xl mx-auto">
+                No-redirect ads are self-contained experiences. Here are a few mock-ups demonstrating how brands could engage users directly within the NoBroker app.
+            </p>
+            <div class="grid lg:grid-cols-3 gap-8">
+                <!-- Mockup 1: Interactive Paint Picker -->
+                <div class="bg-white p-6 rounded-xl shadow-lg border border-slate-200/50">
+                    <h4 class="font-semibold text-lg mb-4">Use Case: Interactive Product Showcase</h4>
+                    <p class="text-sm text-slate-500 mb-4">An ad from a paint company could let users visualize colors in a sample room without leaving the ad unit.</p>
+                    <div class="w-full bg-slate-100 rounded-lg p-4">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="font-bold text-blue-800">Asian Paints</span>
+                            <span class="text-xs bg-slate-200 text-slate-600 px-2 py-1 rounded-full">Ad</span>
+                        </div>
+                        <div id="paint-mock-wall" class="w-full h-40 bg-gray-300 rounded-md mb-4 transition-colors duration-300" style="background-color: #e0f2fe;"></div>
+                        <p class="text-sm font-medium mb-2 text-center">Choose a color for your new home:</p>
+                        <div class="flex justify-center gap-2">
+                            <button class="paint-color-btn w-8 h-8 rounded-full bg-sky-200 border-2 border-white shadow" data-color="#e0f2fe"></button>
+                            <button class="paint-color-btn w-8 h-8 rounded-full bg-emerald-200 border-2 border-white shadow" data-color="#d1fae5"></button>
+                            <button class="paint-color-btn w-8 h-8 rounded-full bg-rose-200 border-2 border-white shadow" data-color="#ffe4e6"></button>
+                            <button class="paint-color-btn w-8 h-8 rounded-full bg-amber-200 border-2 border-white shadow" data-color="#fef3c7"></button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Mockup 2: Mini-Carousel -->
+                 <div class="bg-white p-6 rounded-xl shadow-lg border border-slate-200/50">
+                    <h4 class="font-semibold text-lg mb-4">Use Case: Product Collection Browser</h4>
+                    <p class="text-sm text-slate-500 mb-4">A furniture brand could display a mini-catalog, allowing users to browse items with a simple swipe or click.</p>
+                    <div class="w-full bg-slate-100 rounded-lg p-4">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="font-bold text-yellow-500">IKEA</span>
+                            <span class="text-xs bg-slate-200 text-slate-600 px-2 py-1 rounded-full">Ad</span>
+                        </div>
+                        <div class="relative w-full h-48 bg-white rounded-md overflow-hidden">
+                            <div id="carousel-item-1" class="absolute inset-0 transition-opacity duration-500 ease-in-out opacity-100 flex flex-col items-center justify-center p-4">
+                               <div class="text-5xl">🛋️</div>
+                                <p class="font-semibold mt-2">Living Room Sofa</p>
+                                <p class="text-sm text-slate-600">Starts at ₹29,999</p>
+                            </div>
+                            <div id="carousel-item-2" class="absolute inset-0 transition-opacity duration-500 ease-in-out opacity-0 flex flex-col items-center justify-center p-4">
+                                <div class="text-5xl">🛏️</div>
+                                <p class="font-semibold mt-2">Queen Size Bed</p>
+                                <p class="text-sm text-slate-600">Starts at ₹18,499</p>
+                            </div>
+                             <div id="carousel-item-3" class="absolute inset-0 transition-opacity duration-500 ease-in-out opacity-0 flex flex-col items-center justify-center p-4">
+                                <div class="text-5xl">📚</div>
+                                <p class="font-semibold mt-2">Bookshelf</p>
+                                <p class="text-sm text-slate-600">Starts at ₹7,999</p>
+                            </div>
+                        </div>
+                        <div class="flex justify-center items-center mt-3">
+                            <button id="prev-btn" class="text-lg text-slate-500 hover:text-slate-800">❮</button>
+                            <div class="text-xs text-slate-500 mx-4"><span id="carousel-page">1</span> / 3</div>
+                            <button id="next-btn" class="text-lg text-slate-500 hover:text-slate-800">❯</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Mockup 3: Embedded Video -->
+                <div class="bg-white p-6 rounded-xl shadow-lg border border-slate-200/50">
+                    <h4 class="font-semibold text-lg mb-4">Use Case: Brand Storytelling</h4>
+                    <p class="text-sm text-slate-500 mb-4">Banks or insurance companies can explain complex products through short, engaging videos that play on-demand.</p>
+                    <div class="w-full bg-slate-100 rounded-lg p-4">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="font-bold text-red-600">HDFC Bank</span>
+                             <span class="text-xs bg-slate-200 text-slate-600 px-2 py-1 rounded-full">Ad</span>
+                        </div>
+                        <div class="w-full h-48 bg-black rounded-md flex items-center justify-center text-white relative">
+                            <p id="video-play-text" class="z-10">Your Dream Home Loan, Simplified.</p>
+                             <button id="video-play-btn" class="absolute inset-0 w-full h-full flex items-center justify-center z-20">
+                                <div class="w-16 h-16 rounded-full bg-white/30 flex items-center justify-center backdrop-blur-sm">
+                                    <div class="w-0 h-0 border-t-8 border-t-transparent border-l-12 border-l-white border-b-8 border-b-transparent" style="border-left-width: 12px; margin-left:4px;"></div>
+                                </div>
+                            </button>
+                            <div id="video-progress-bar" class="absolute bottom-0 left-0 h-1 bg-teal-500 transition-all duration-1000" style="width: 0%;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- Pitch Section -->
+        <section id="pitch" class="scroll-mt-20">
+            <h2 class="text-3xl font-bold text-center mb-4 section-title">Crafting the Perfect Pitch</h2>
+             <p class="text-center text-slate-600 mb-12 max-w-2xl mx-auto">
+                Leverage these key selling points to build a compelling case for potential advertisers on the NoBroker platform.
+            </p>
+            <div class="max-w-4xl mx-auto space-y-4">
+                <!-- Accordion Item 1 -->
+                <div class="accordion-item bg-white border border-slate-200/60 rounded-lg">
+                    <button class="accordion-header w-full flex justify-between items-center text-left p-6">
+                        <span class="text-lg font-semibold text-slate-800">1. Emphasize the High-Intent Audience</span>
+                        <span class="accordion-icon text-teal-500 text-2xl font-light">↓</span>
+                    </button>
+                    <div class="accordion-content">
+                        <div class="px-6 pb-6 text-slate-600">
+                            <p>Highlight that NoBroker users aren't just Browse; they are actively making significant life and financial decisions. This is a unique window of opportunity where consumers are highly receptive to products and services that align with their immediate needs, such as furniture, appliances, loans, and insurance. The context of the app provides a natural, non-intrusive environment for these ads.</p>
+                        </div>
+                    </div>
+                </div>
+                <!-- Accordion Item 2 -->
+                <div class="accordion-item bg-white border border-slate-200/60 rounded-lg">
+                    <button class="accordion-header w-full flex justify-between items-center text-left p-6">
+                        <span class="text-lg font-semibold text-slate-800">2. Showcase the Seamless User Experience</span>
+                        <span class="accordion-icon text-teal-500 text-2xl font-light">↓</span>
+                    </button>
+                    <div class="accordion-content">
+                        <div class="px-6 pb-6 text-slate-600">
+                            <p>Explain that "no redirection" is a feature, not a limitation. It demonstrates respect for the user's time and attention. By keeping the user within the app, brands can create a more immersive and less disruptive experience. This builds goodwill and positions the advertiser as a helpful partner in the user's home-finding journey, rather than an interruption.</p>
+                        </div>
+                    </div>
+                </div>
+                <!-- Accordion Item 3 -->
+                <div class="accordion-item bg-white border border-slate-200/60 rounded-lg">
+                    <button class="accordion-header w-full flex justify-between items-center text-left p-6">
+                        <span class="text-lg font-semibold text-slate-800">3. Demonstrate Creative Freedom and Impact</span>
+                        <span class="accordion-icon text-teal-500 text-2xl font-light">↓</span>
+                    </button>
+                    <div class="accordion-content">
+                        <div class="px-6 pb-6 text-slate-600">
+                            <p>Use the ad mock-ups as proof that these formats allow for rich storytelling and interactivity. Brands can run product configurators, educational videos, or brand-building carousels. The focus shifts from a low-value click to a high-value engagement, which can be far more effective for building long-term brand equity and influencing consideration.</p>
+                        </div>
+                    </div>
+                </div>
+                 <!-- Accordion Item 4 -->
+                <div class="accordion-item bg-white border border-slate-200/60 rounded-lg">
+                    <button class="accordion-header w-full flex justify-between items-center text-left p-6">
+                        <span class="text-lg font-semibold text-slate-800">4. Validate with Platform Precedents</span>
+                        <span class="accordion-icon text-teal-500 text-2xl font-light">↓</span>
+                    </button>
+                    <div class="accordion-content">
+                        <div class="px-6 pb-6 text-slate-600">
+                             <p>Point out that this advertising model is successfully used by other major platforms in India like Paytm, PhonePe, and Swiggy. This provides social proof and demonstrates that major brands are already investing in in-app, non-redirect advertising to reach engaged audiences. NoBroker offers a uniquely focused vertical within this proven model.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+    
+    <footer class="bg-slate-800 text-white mt-16">
+        <div class="container mx-auto px-6 py-8 text-center">
+            <p>&copy; 2025 NoBroker Ad Intel. An interactive report concept.</p>
+            <p class="text-sm text-slate-400 mt-2">This is a conceptual application generated for demonstration purposes.</p>
+        </div>
+    </footer>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const appData = {
+        categories: ['All', 'Home & Living', 'Finance & Legal', 'Moving & Logistics', 'Lifestyle & Retail'],
+        brands: [
+            { name: 'LG', category: 'Home & Living', rationale: 'Showcase smart home appliances to new homeowners/renters.' },
+            { name: 'Samsung', category: 'Home & Living', rationale: 'Feature premium electronics and appliance packages.' },
+            { name: 'IKEA', category: 'Home & Living', rationale: 'Offer interactive room design ideas and furniture showcases.' },
+            { name: 'Pepperfry', category: 'Home & Living', rationale: 'Display curated furniture collections for different home sizes.' },
+            { name: 'Asian Paints', category: 'Home & Living', rationale: 'Provide a virtual paint selector for users planning a renovation.' },
+            { name: 'Berger Paints', category: 'Home & Living', rationale: 'Run video ads demonstrating paint quality and finish.' },
+            { name: 'Livspace', category: 'Home & Living', rationale: 'Showcase interior design packages and modular solutions.' },
+            { name: 'Jaquar', category: 'Home & Living', rationale: 'Feature new sanitaryware and bathroom fitting designs.' },
+            { name: 'HDFC Bank', category: 'Finance & Legal', rationale: 'Explain home loan features and benefits with an in-ad calculator.' },
+            { name: 'ICICI Bank', category: 'Finance & Legal', rationale: 'Offer information on home loan products and special rates.' },
+            { name: 'Bajaj Finserv', category: 'Finance & Legal', rationale: 'Promote consumer durable loans for home appliances.' },
+            { name: 'ICICI Lombard', category: 'Finance & Legal', rationale: 'Educate users on the importance of home and tenant insurance.' },
+            { name: 'Acko', category: 'Finance & Legal', rationale: 'Offer simple, easy-to-understand insurance products for renters.' },
+            { name: 'Agarwal Packers', category: 'Moving & Logistics', rationale: 'Showcase reliability and service range through video testimonials.' },
+            { name: 'Porter', category: 'Moving & Logistics', rationale: 'Promote intra-city moving services for tenants.' },
+            { name: 'Wakefit', category: 'Lifestyle & Retail', rationale: 'Target users moving into new homes who are likely to buy a mattress.' },
+            { name: 'Sleepwell', category: 'Lifestyle & Retail', rationale: 'Highlight mattress comfort and technology to a relevant audience.' },
+            { name: 'Kent RO', category: 'Home & Living', rationale: 'Promote water purifiers as an essential item for a new home.' },
+            { name: 'Urban Ladder', category: 'Home & Living', rationale: 'Feature premium and contemporary furniture designs.' },
+            { name: 'Hettich', category: 'Home & Living', rationale: 'Showcase modular kitchen and wardrobe solutions.' },
+        ]
+    };
+
+    const filterContainer = document.getElementById('filter-container');
+    const brandsGrid = document.getElementById('brands-grid');
+
+    function init() {
+        renderFilters();
+        renderBrandCards('All');
+        setupEventListeners();
+        typeHeroTitle();
+    }
+
+    function renderFilters() {
+        appData.categories.forEach(category => {
+            const btn = document.createElement('button');
+            btn.className = 'filter-btn px-4 py-2 text-sm font-medium text-slate-700 bg-white rounded-full shadow-sm border border-slate-200 hover:bg-slate-100';
+            btn.textContent = category;
+            if (category === 'All') {
+                btn.classList.add('active');
+            }
+            btn.dataset.category = category;
+            filterContainer.appendChild(btn);
+        });
+    }
+    
+    function renderBrandCards(category) {
+        brandsGrid.innerHTML = '';
+        const filteredBrands = category === 'All' 
+            ? appData.brands 
+            : appData.brands.filter(brand => brand.category === category);
+
+        filteredBrands.forEach(brand => {
+            const cardWrapper = document.createElement('div');
+            cardWrapper.className = 'brand-card w-full h-48 relative';
+            cardWrapper.innerHTML = `
+                <div class="card-face absolute w-full h-full bg-white rounded-xl shadow-md border border-slate-200/50 flex flex-col justify-center items-center p-4 cursor-pointer">
+                    <div class="text-2xl font-bold text-slate-700">${brand.name}</div>
+                    <div class="text-xs mt-2 bg-teal-100 text-teal-800 px-2 py-1 rounded-full">${brand.category}</div>
+                </div>
+                <div class="card-face card-back absolute w-full h-full bg-teal-500 text-white rounded-xl shadow-lg border border-slate-200/50 flex flex-col justify-center items-center p-6 text-center cursor-pointer">
+                    <h4 class="font-bold mb-2">${brand.name}</h4>
+                    <p class="text-sm">${brand.rationale}</p>
+                </div>
+            `;
+            brandsGrid.appendChild(cardWrapper);
+        });
+        
+        document.querySelectorAll('.brand-card').forEach(card => {
+            card.addEventListener('click', () => {
+                card.classList.toggle('is-flipped');
+            });
+        });
+    }
+
+    function setupEventListeners() {
+        filterContainer.addEventListener('click', (e) => {
+            if (e.target.classList.contains('filter-btn')) {
+                document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+                e.target.classList.add('active');
+                renderBrandCards(e.target.dataset.category);
+            }
+        });
+
+        document.querySelectorAll('.paint-color-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.getElementById('paint-mock-wall').style.backgroundColor = btn.dataset.color;
+            });
+        });
+        
+        let carouselIndex = 0;
+        const carouselItems = [document.getElementById('carousel-item-1'), document.getElementById('carousel-item-2'), document.getElementById('carousel-item-3')];
+        const pageSpan = document.getElementById('carousel-page');
+
+        function updateCarousel() {
+            carouselItems.forEach((item, index) => {
+                item.style.opacity = index === carouselIndex ? '1' : '0';
+            });
+            pageSpan.textContent = carouselIndex + 1;
+        }
+
+        document.getElementById('next-btn').addEventListener('click', () => {
+            carouselIndex = (carouselIndex + 1) % carouselItems.length;
+            updateCarousel();
+        });
+        document.getElementById('prev-btn').addEventListener('click', () => {
+            carouselIndex = (carouselIndex - 1 + carouselItems.length) % carouselItems.length;
+            updateCarousel();
+        });
+        
+        const videoPlayBtn = document.getElementById('video-play-btn');
+        const videoPlayText = document.getElementById('video-play-text');
+        const videoProgressBar = document.getElementById('video-progress-bar');
+        videoPlayBtn.addEventListener('click', () => {
+            videoPlayBtn.style.display = 'none';
+            videoPlayText.textContent = 'Playing...';
+            videoProgressBar.style.width = '100%';
+
+            setTimeout(() => {
+                videoPlayText.textContent = 'Your Dream Home Loan, Simplified.';
+                videoProgressBar.style.width = '0%';
+                videoPlayBtn.style.display = 'flex';
+            }, 4000);
+        });
+
+        document.querySelectorAll('.accordion-header').forEach(header => {
+            header.addEventListener('click', () => {
+                const item = header.parentElement;
+                const wasActive = item.classList.contains('active');
+
+                document.querySelectorAll('.accordion-item').forEach(i => i.classList.remove('active'));
+
+                if (!wasActive) {
+                    item.classList.add('active');
+                }
+            });
+        });
+
+        const mobileMenuButton = document.getElementById('mobile-menu-button');
+        const mobileMenu = document.getElementById('mobile-menu');
+        mobileMenuButton.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+    }
+    
+    function typeHeroTitle() {
+        const title = "In-App Ads, Reimagined.";
+        const heroTitleElement = document.getElementById('hero-title');
+        let i = 0;
+        heroTitleElement.innerHTML = "&nbsp;";
+        function type() {
+            if (i < title.length) {
+                heroTitleElement.textContent = title.substring(0, i + 1);
+                i++;
+                setTimeout(type, 100);
+            } else {
+                 heroTitleElement.innerHTML += '<span class="text-teal-500 animate-ping">|</span>';
+                 setTimeout(() => {
+                     heroTitleElement.innerHTML = title;
+                 }, 700);
+            }
+        }
+        type();
+    }
+
+    init();
+});
+</script>
+</body>
+</html>
